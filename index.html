@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CPU Scheduling Simulator</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Poppins',sans-serif}
+body{background:var(--bg);color:#334155;transition:0.4s}
+header{padding:25px;text-align:center;font-size:28px;font-weight:600;color:#475569}
+nav{display:flex;justify-content:center;gap:12px;padding:15px}
+nav button{padding:10px 20px;border-radius:30px;border:none;background:#ffffffcc;color:#334155;cursor:pointer;transition:0.3s;font-weight:500;box-shadow:0 6px 15px rgba(0,0,0,0.08)}
+nav button:hover{transform:translateY(-2px);background:var(--accent);color:#fff}
+.container{padding:30px;max-width:1000px;margin:auto}
+.card{background:rgba(255,255,255,0.9);padding:30px;border-radius:25px;box-shadow:0 15px 35px rgba(0,0,0,0.08);transition:0.3s}
+.card:hover{transform:translateY(-5px)}
+.hidden{display:none}
+h2{margin-bottom:10px;color:#334155}
+p{margin-bottom:15px;color:#64748b}
+input{padding:12px;margin:8px;border:none;border-radius:12px;width:220px;background:#f8fafc;box-shadow:inset 0 2px 5px rgba(0,0,0,0.05)}
+button.run{background:var(--accent);color:#fff;padding:12px 22px;border:none;border-radius:12px;margin-top:10px;cursor:pointer;font-weight:500;box-shadow:0 6px 15px rgba(0,0,0,0.1)}
+button.run:hover{transform:scale(1.05)}
+.result{margin-top:20px;padding:20px;border-radius:20px;background:#ffffff;border:1px solid #e2e8f0;box-shadow:0 5px 15px rgba(0,0,0,0.05)}
+table{width:100%;margin-top:15px;border-collapse:collapse;border-radius:10px;overflow:hidden}
+th,td{padding:12px;text-align:center}
+th{background:var(--accent);color:#fff}
+tr:nth-child(even){background:#f8fafc}
+</style>
+</head>
+<body>
+
+<header> CPU Scheduling Simulator</header>
+
+<nav>
+<button onclick="showPage('home','default')">Home</button>
+<button onclick="showPage('fcfs','blue')">FCFS</button>
+<button onclick="showPage('sjf','green')">SJF</button>
+<button onclick="showPage('priority','purple')">Priority</button>
+<button onclick="showPage('rr','orange')">Round Robin</button>
+</nav>
+
+<div class="container">
+
+<div id="home" class="card">
+<h2>Welcome </h2>
+<p>A beautiful and interactive CPU Scheduling Simulator designed with pastel aesthetics and professional UI.</p>
+</div>
+
+<div id="fcfs" class="card hidden">
+<h2>FCFS</h2>
+<input id="fcfs_bt" placeholder="Burst times (5,3,8)">
+<br>
+<button class="run" onclick="runFCFS()">Run</button>
+<div class="result" id="fcfs_result"></div>
+</div>
+
+<div id="sjf" class="card hidden">
+<h2>SJF</h2>
+<input id="sjf_bt" placeholder="Burst times">
+<br>
+<button class="run" onclick="runSJF()">Run</button>
+<div class="result" id="sjf_result"></div>
+</div>
+
+<div id="priority" class="card hidden">
+<h2>Priority Scheduling</h2>
+<input id="p_bt" placeholder="Burst times">
+<input id="p_pr" placeholder="Priorities">
+<br>
+<button class="run" onclick="runPriority()">Run</button>
+<div class="result" id="p_result"></div>
+</div>
+
+<div id="rr" class="card hidden">
+<h2>Round Robin</h2>
+<input id="rr_bt" placeholder="Burst times">
+<input id="quantum" placeholder="Time Quantum">
+<br>
+<button class="run" onclick="runRR()">Run</button>
+<div class="result" id="rr_result"></div>
+</div>
+
+</div>
+
+<script>
+const themes={
+default:{bg:'linear-gradient(135deg,#fef9f9,#f1f5f9)',accent:'#94a3b8'},
+blue:{bg:'linear-gradient(135deg,#dbeafe,#eff6ff)',accent:'#60a5fa'},
+green:{bg:'linear-gradient(135deg,#dcfce7,#f0fdf4)',accent:'#4ade80'},
+purple:{bg:'linear-gradient(135deg,#f3e8ff,#faf5ff)',accent:'#a78bfa'},
+orange:{bg:'linear-gradient(135deg,#ffedd5,#fff7ed)',accent:'#fb923c'}
+};
+
+function showPage(page,theme){
+document.querySelectorAll('.card').forEach(d=>d.classList.add('hidden'));
+document.getElementById(page).classList.remove('hidden');
+document.body.style.setProperty('--bg',themes[theme].bg);
+document.body.style.setProperty('--accent',themes[theme].accent);
+}
+
+showPage('home','default');
+
+function generateTable(bt,wt,tat){
+let html='<table><tr><th>Process</th><th>BT</th><th>WT</th><th>TAT</th></tr>';
+for(let i=0;i<bt.length;i++){
+html+=`<tr><td>P${i+1}</td><td>${bt[i]}</td><td>${wt[i]}</td><td>${tat[i]}</td></tr>`;
+}
+html+='</table>';
+return html;
+}
+
+function runFCFS(){
+let bt=document.getElementById('fcfs_bt').value.split(',').map(Number);
+let wt=[0],tat=[];
+for(let i=1;i<bt.length;i++)wt[i]=wt[i-1]+bt[i-1];
+for(let i=0;i<bt.length;i++)tat[i]=wt[i]+bt[i];
+document.getElementById('fcfs_result').innerHTML=generateTable(bt,wt,tat);
+}
+
+function runSJF(){
+let bt=document.getElementById('sjf_bt').value.split(',').map(Number);
+bt.sort((a,b)=>a-b);
+let wt=[0],tat=[];
+for(let i=1;i<bt.length;i++)wt[i]=wt[i-1]+bt[i-1];
+for(let i=0;i<bt.length;i++)tat[i]=wt[i]+bt[i];
+document.getElementById('sjf_result').innerHTML=generateTable(bt,wt,tat);
+}
+
+function runPriority(){
+let bt=document.getElementById('p_bt').value.split(',').map(Number);
+let pr=document.getElementById('p_pr').value.split(',').map(Number);
+let p=bt.map((b,i)=>({b,p:pr[i]}));
+p.sort((a,b)=>a.p-b.p);
+let sortedBT=p.map(x=>x.b);
+let wt=[0],tat=[];
+for(let i=1;i<p.length;i++)wt[i]=wt[i-1]+p[i-1].b;
+for(let i=0;i<p.length;i++)tat[i]=wt[i]+p[i].b;
+document.getElementById('p_result').innerHTML=generateTable(sortedBT,wt,tat);
+}
+
+function runRR(){
+let bt=document.getElementById('rr_bt').value.split(',').map(Number);
+let q=parseInt(document.getElementById('quantum').value);
+let rem=[...bt],t=0;
+while(rem.some(r=>r>0)){
+for(let i=0;i<rem.length;i++){
+if(rem[i]>0){
+let exec=Math.min(q,rem[i]);
+t+=exec;
+rem[i]-=exec;
+}
+}
+}
+document.getElementById('rr_result').innerHTML=`<b>Total Execution Time:</b> ${t}`;
+}
+</script>
+
+</body>
+</html>
